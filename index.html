@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rút gọn link — link.pvchien.ccp.tw</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         margin: 0; padding: 24px 16px 48px; background: #0f172a; color: #e2e8f0; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  .sub { color: #94a3b8; margin: 0 0 20px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+          padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input { width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 16px;
+          border: 1px solid #475569; background: #0f172a; color: #f1f5f9; }
+  input:focus { outline: 2px solid #38bdf8; border-color: transparent; }
+  .alias-row { display: flex; align-items: stretch; }
+  .alias-row .prefix { padding: 12px 4px 12px 14px; background: #0f172a;
+          border: 1px solid #475569; border-right: none; border-radius: 10px 0 0 10px;
+          color: #94a3b8; white-space: nowrap; display: flex; align-items: center; }
+  .alias-row input { border-radius: 0 10px 10px 0; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-size: 16px;
+           font-weight: 600; padding: 13px 20px; }
+  .primary { width: 100%; margin-top: 20px; background: #0284c7; color: #fff; }
+  .primary:disabled { opacity: .55; cursor: wait; }
+  .ghost { background: #334155; color: #e2e8f0; padding: 9px 14px; font-size: 14px; }
+  .result { display: none; margin-top: 18px; padding: 16px; border-radius: 12px;
+            background: #052e16; border: 1px solid #166534; }
+  .result a { color: #4ade80; font-size: 19px; font-weight: 700; word-break: break-all; }
+  .result .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .err { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+         background: #450a0a; border: 1px solid #991b1b; color: #fecaca; }
+  .demo { display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 10px;
+          background: #451a03; border: 1px solid #9a3412; color: #fed7aa; font-size: 14px; }
+  .hint { color: #94a3b8; font-size: 13px; margin-top: 6px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  .item { display: flex; justify-content: space-between; gap: 12px; align-items: center;
+          padding: 12px 0; border-bottom: 1px solid #334155; }
+  .item:last-child { border-bottom: none; }
+  .item .short { color: #38bdf8; font-weight: 600; text-decoration: none; word-break: break-all; }
+  .item .long { color: #94a3b8; font-size: 13px; word-break: break-all; margin-top: 2px; }
+  .empty { color: #94a3b8; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔗 Rút gọn link</h1>
+  <p class="sub">Tạo link ngắn dạng <b>link.pvchien.ccp.tw/mã</b> trỏ về link gốc của thầy.</p>
+
+  <div class="demo" id="demoBanner">
+    ⚠️ Bản xem thử: chưa gắn máy chủ lưu link nên link tạo ra chỉ mở được trên chính máy này.
+    Gắn Apps Script xong là link mở được ở mọi nơi.
+  </div>
+
+  <div class="card">
+    <label for="longUrl">Link gốc cần rút gọn</label>
+    <input id="longUrl" type="url" placeholder="https://…" autocomplete="off">
+
+    <label for="alias">Mã ngắn tự chọn (không bắt buộc)</label>
+    <div class="alias-row">
+      <span class="prefix">link.pvchien.ccp.tw/</span>
+      <input id="alias" type="text" placeholder="để trống = tự tạo mã ngẫu nhiên" autocomplete="off">
+    </div>
+    <div class="hint">Chữ thường, số và dấu gạch ngang, 3–32 ký tự. Ví dụ: <b>tool-video</b>, <b>toan6</b>.</div>
+
+    <label for="key" id="keyLabel">Khóa tạo link của thầy</label>
+    <input id="key" type="password" placeholder="Chỉ thầy mới tạo được link" autocomplete="off">
+    <div class="hint" id="keyHint">Khóa được nhớ trên máy này, lần sau không phải nhập lại.</div>
+
+    <button class="primary" id="createBtn">Rút gọn link</button>
+    <div class="err" id="errBox"></div>
+
+    <div class="result" id="resultBox">
+      <div>✅ Link ngắn của thầy:</div>
+      <a id="shortLink" href="#" target="_blank" rel="noopener"></a>
+      <div class="row">
+        <button class="ghost" id="copyBtn">📋 Sao chép link</button>
+        <button class="ghost" id="openBtn">↗ Mở thử</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Link đã tạo trên máy này</h2>
+    <div id="history"><p class="empty">Chưa có link nào.</p></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var cfg = window.LINK_CONFIG || {};
+  var backend = (cfg.backendUrl || "").trim();
+  var demo = !backend;
+  var $ = function (id) { return document.getElementById(id); };
+
+  if (demo) {
+    $("demoBanner").style.display = "block";
+    $("keyLabel").style.display = "none";
+    $("key").style.display = "none";
+    $("keyHint").style.display = "none";
+  } else {
+    $("key").value = localStorage.getItem("pvchien_link_key") || "";
+  }
+
+  function showErr(msg) {
+    var b = $("errBox");
+    b.textContent = msg;
+    b.style.display = msg ? "block" : "none";
+  }
+
+  function randomCode() {
+    var chars = "abcdefghjkmnpqrstuvwxyz23456789";
+    var s = "";
+    for (var i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  function validAlias(a) {
+    return /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(a) &&
+           (window.LINK_RESERVED || []).indexOf(a) === -1;
+  }
+
+  function localLinks() {
+    try { return JSON.parse(localStorage.getItem("pvchien_links") || "{}"); }
+    catch (e) { return {}; }
+  }
+  function saveLocal(code, url) {
+    var all = localLinks();
+    all[code] = { url: url, created: Date.now() };
+    localStorage.setItem("pvchien_links", JSON.stringify(all));
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "✓ Đã sao chép";
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  function renderHistory() {
+    var all = localLinks();
+    var codes = Object.keys(all).sort(function (a, b) {
+      return (all[b].created || 0) - (all[a].created || 0);
+    });
+    if (!codes.length) { $("history").innerHTML = '<p class="empty">Chưa có link nào.</p>'; return; }
+    $("history").innerHTML = codes.map(function (c) {
+      var short = "https://" + cfg.domain + "/" + c;
+      return '<div class="item"><div>' +
+        '<a class="short" href="' + short + '" target="_blank" rel="noopener">' + cfg.domain + "/" + c + "</a>" +
+        '<div class="long">' + String(all[c].url).replace(/</g, "&lt;") + "</div></div>" +
+        '<div style="display:flex;gap:8px;flex-shrink:0">' +
+        '<button class="ghost" data-copy="' + short + '">Sao chép</button>' +
+        (demo ? "" : '<button class="ghost" data-del="' + c + '">Xóa</button>') +
+        "</div></div>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+      btn.onclick = function () { copyText(btn.getAttribute("data-copy"), btn); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function (btn) {
+      btn.onclick = function () {
+        var code = btn.getAttribute("data-del");
+        if (!confirm("Xóa link " + cfg.domain + "/" + code + " ? Khách mở link này sẽ không vào được nữa.")) return;
+        btn.disabled = true; btn.textContent = "Đang xóa…";
+        fetch(backend, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", key: $("key").value.trim(), code: code })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+          if (data && data.ok) {
+            var all2 = localLinks(); delete all2[code];
+            localStorage.setItem("pvchien_links", JSON.stringify(all2));
+            renderHistory();
+          } else {
+            btn.disabled = false; btn.textContent = "Xóa";
+            showErr((data && data.error) || "Xóa link thất bại, thầy thử lại nhé.");
+          }
+        }).catch(function () {
+          btn.disabled = false; btn.textContent = "Xóa";
+          showErr("Không gọi được máy chủ lưu link.");
+        });
+      };
+    });
+  }
+
+  function showResult(code, url) {
+    var short = "https://" + cfg.domain + "/" + code;
+    var a = $("shortLink");
+    a.href = short; a.textContent = cfg.domain + "/" + code;
+    $("resultBox").style.display = "block";
+    $("copyBtn").onclick = function () { copyText(short, $("copyBtn")); };
+    $("openBtn").onclick = function () { window.open(short, "_blank"); };
+    saveLocal(code, url);
+    renderHistory();
+  }
+
+  $("createBtn").onclick = function () {
+    showErr("");
+    $("resultBox").style.display = "none";
+    var url = $("longUrl").value.trim();
+    var alias = $("alias").value.trim().toLowerCase();
+    if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) {
+      showErr("Thầy dán link gốc bắt đầu bằng https:// giúp em nhé."); return;
+    }
+    if (alias && !validAlias(alias)) {
+      showErr("Mã tự chọn chưa hợp lệ: dùng chữ thường, số, dấu gạch ngang (3–32 ký tự) và tránh mã dành riêng."); return;
+    }
+
+    if (demo) {
+      var code = alias || randomCode();
+      if (localLinks()[code]) { showErr("Mã “" + code + "” đã có trên máy này, thầy chọn mã khác nhé."); return; }
+      showResult(code, url);
+      return;
+    }
+
+    var key = $("key").value.trim();
+    if (!key) { showErr("Thầy nhập khóa tạo link giúp em nhé."); return; }
+    localStorage.setItem("pvchien_link_key", key);
+
+    var btn = $("createBtn");
+    btn.disabled = true; btn.textContent = "Đang tạo…";
+    fetch(backend, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "create", key: key, url: url, alias: alias })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      btn.disabled = false; btn.textContent = "Rút gọn link";
+      if (data && data.ok) showResult(data.code, url);
+      else showErr((data && data.error) || "Máy chủ trả lỗi, thầy thử lại giúp em nhé.");
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "Rút gọn link";
+      showErr("Không gọi được máy chủ lưu link. Thầy kiểm tra mạng rồi thử lại giúp em nhé.");
+    });
+  };
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>

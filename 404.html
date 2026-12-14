@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đang chuyển hướng… — link.pvchien.ccp.tw</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         margin: 0; padding: 64px 16px; background: #0f172a; color: #e2e8f0; text-align: center; }
+  .spin { width: 42px; height: 42px; margin: 0 auto 18px; border-radius: 50%;
+          border: 4px solid #334155; border-top-color: #38bdf8;
+          animation: r 0.8s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  a { color: #38bdf8; }
+  .muted { color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="spin" id="spin"></div>
+<p id="msg">Đang mở link…</p>
+<p class="muted" id="sub"></p>
+
+<script src="/config.js"></script>
+<script>
+(function () {
+  var cfg = window.LINK_CONFIG || {};
+  var backend = (cfg.backendUrl || "").trim();
+  var code = decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, "")).toLowerCase();
+
+  function notFound() {
+    document.getElementById("spin").style.display = "none";
+    document.getElementById("msg").textContent = "Không tìm thấy link “" + code + "”.";
+    document.getElementById("sub").innerHTML =
+      'Link có thể đã bị xóa hoặc gõ sai mã. <a href="/">Tạo link rút gọn mới</a> · <a href="https://pvchien.ccp.tw/">Về trang chính</a>';
+  }
+
+  if (!code || code.indexOf("/") !== -1) { notFound(); return; }
+
+  // Chế độ xem thử: tra trong máy này trước
+  try {
+    var local = JSON.parse(localStorage.getItem("pvchien_links") || "{}");
+    if (local[code] && local[code].url) { location.replace(local[code].url); return; }
+  } catch (e) {}
+
+  if (!backend) { notFound(); return; }
+
+  fetch(backend + "?code=" + encodeURIComponent(code))
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data && data.ok && data.url) location.replace(data.url);
+      else notFound();
+    })
+    .catch(notFound);
+})();
+</script>
+</body>
+</html>
